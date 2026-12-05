@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SmartQueue.Api/SmartQueue.Api.csproj" />
+    <Project Path="src/SmartQueue.Application/SmartQueue.Application.csproj" />
+    <Project Path="src/SmartQueue.Infrastructure/SmartQueue.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SmartQueue.IntegrationTests/SmartQueue.IntegrationTests.csproj" />
+    <Project Path="tests/SmartQueue.UnitTests/SmartQueue.UnitTests.csproj" />
+  </Folder>
+</Solution>
