@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SmartQueue.Application.Interfaces;
 using SmartQueue.Infrastructure.Persistence;
+using SmartQueue.Infrastructure.Persistence.Repositories;
 
 namespace SmartQueue.Infrastructure;
 
@@ -18,6 +20,8 @@ public static class DependencyInjection
 
         services.AddDbContext<QueueDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        services.AddScoped<IQueueRepository, QueueRepository>();
 
         return services;
     }
