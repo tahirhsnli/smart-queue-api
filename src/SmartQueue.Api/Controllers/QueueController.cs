@@ -6,10 +6,13 @@ namespace SmartQueue.Api.Controllers;
 
 [ApiController]
 [Route("api/queue")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
 public class QueueController(IQueueService service)
     : ControllerBase
 {
     [HttpPost]
+    [ProducesResponseType<QueueEntryResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<QueueEntryResponse>> Add(
         [FromBody] CreateQueueEntryRequest request,
         CancellationToken cancellationToken)
@@ -24,6 +27,7 @@ public class QueueController(IQueueService service)
     }
 
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<QueueEntryResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<QueueEntryResponse>>> GetWaiting(
         CancellationToken cancellationToken)
     {
@@ -34,6 +38,8 @@ public class QueueController(IQueueService service)
     }
 
     [HttpGet("{id:long}")]
+    [ProducesResponseType<QueueEntryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<QueueEntryResponse>> GetById(
         long id,
         CancellationToken cancellationToken)
@@ -45,6 +51,8 @@ public class QueueController(IQueueService service)
     }
 
     [HttpPost("next")]
+    [ProducesResponseType<QueueEntryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<ActionResult<QueueEntryResponse>> CallNext(
         CancellationToken cancellationToken)
     {
@@ -58,6 +66,9 @@ public class QueueController(IQueueService service)
     }
 
     [HttpDelete("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> Cancel(
         long id,
         CancellationToken cancellationToken)
@@ -69,6 +80,9 @@ public class QueueController(IQueueService service)
     }
 
     [HttpPost("{id:long}/complete")]
+    [ProducesResponseType<QueueEntryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<ActionResult<QueueEntryResponse>> Complete(
         long id,
         CancellationToken cancellationToken)

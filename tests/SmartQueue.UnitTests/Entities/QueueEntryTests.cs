@@ -1,5 +1,6 @@
 ﻿using SmartQueue.Application.Entities;
 using SmartQueue.Application.Enums;
+using SmartQueue.Application.Exceptions;
 
 namespace SmartQueue.UnitTests.Entities;
 
@@ -26,7 +27,7 @@ public class QueueEntryTests
     [InlineData("   ")]
     public void Create_WithInvalidName_ShouldThrowException(string? name)
     {
-        Assert.Throws<ArgumentException>(
+        Assert.Throws<InvalidQueueNameException>(
             () => new QueueEntry(name!));
     }
     [Fact]
@@ -51,7 +52,7 @@ public class QueueEntryTests
     {
         var name = new string('a', 101);
 
-        Assert.Throws<ArgumentException>(
+        Assert.Throws<InvalidQueueNameException>(
             () => new QueueEntry(name));
     }
     [Fact]

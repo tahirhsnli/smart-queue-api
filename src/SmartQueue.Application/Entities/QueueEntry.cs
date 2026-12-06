@@ -1,4 +1,5 @@
 ﻿using SmartQueue.Application.Enums;
+using SmartQueue.Application.Exceptions;
 
 namespace SmartQueue.Application.Entities;
 
@@ -13,17 +14,19 @@ public class QueueEntry
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException(
-                "Name is required.", nameof(name));
+            throw new InvalidQueueNameException("Name is required.");
         }
 
         name = name.Trim();
 
+        if (name.Contains('\0'))
+        {
+            throw new InvalidQueueNameException("Name cannot contain a null character.");
+        }
+
         if (name.Length > 100)
         {
-            throw new ArgumentException(
-                "Name cannot exceed 100 characters.",
-                nameof(name));
+            throw new InvalidQueueNameException("Name cannot exceed 100 characters.");
         }
 
         Name = name;

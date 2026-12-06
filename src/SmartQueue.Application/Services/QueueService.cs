@@ -34,23 +34,20 @@ public class QueueService(IQueueRepository repository)
     }
 
     public async Task<QueueEntryResponse> GetByIdAsync(
-        long id,
-        CancellationToken cancellationToken = default)
+    long id,
+    CancellationToken cancellationToken = default)
     {
-        var entry = await repository.GetByIdAsync(
+        var entry = await repository.GetDetailsAsync(
             id, cancellationToken)
             ?? throw new NotFoundException(
                 $"Queue entry with ID {id} was not found.");
 
-        long? position = null;
-
-        if (entry.Status == QueueStatus.Waiting)
-        {
-            position = await repository.GetPositionAsync(
-                id, cancellationToken);
-        }
-
-        return MapToResponse(entry, position);
+        return new QueueEntryResponse(
+            entry.Id,
+            entry.Name,
+            entry.CreatedAt,
+            entry.Status.ToString(),
+            entry.Position);
     }
 
     public async Task<IReadOnlyList<QueueEntryResponse>> GetWaitingAsync(
@@ -65,23 +62,55 @@ public class QueueService(IQueueRepository repository)
             .ToList();
     }
 
-    public Task<QueueEntryResponse?> CallNextAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<QueueEntryResponse?> CallNextAsync(
+    CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var entry = await repository.CallNextAsync(
+            cancellationToken);
+
+        return entry is null
+            ? null
+            : MapToResponse(entry);
     }
 
-    public Task CancelAsync(
-        long id,
-        CancellationToken cancellationToken = default)
+    public async Task CancelAsync(
+    long id,
+    CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var cancelled = await repository.CancelAsync(
+            id, cancellationToken);
+
+        if (cancelled)
+            return;
+
+        var entry = await repository.GetByIdAsync(
+            id, cancellationToken)
+            ?? throw new NotFoundException(
+                $"Queue entry with ID {id} was not found.");
+
+        if (entry.Status == QueueStatus.Cancelled)
+            return;
+
+        throw new ConflictException(
+            $"Cannot cancel a queue entry with status '{entry.Status}'.");
     }
 
-    public Task<QueueEntryResponse> CompleteAsync(
-        long id,
-        CancellationToken cancellationToken = default)
+    public async Task<QueueEntryResponse> CompleteAsync(
+    long id,
+    CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var completed = await repository.CompleteAsync(
+            id, cancellationToken);
+
+        var entry = await repository.GetByIdAsync(
+            id, cancellationToken)
+            ?? throw new NotFoundException(
+                $"Queue entry with ID {id} was not found.");
+
+        if (completed || entry.Status == QueueStatus.Completed)
+            return MapToResponse(entry);
+
+        throw new ConflictException(
+            $"Cannot complete a queue entry with status '{entry.Status}'.");
     }
 }

@@ -1,4 +1,5 @@
 ﻿using SmartQueue.Application.Entities;
+using SmartQueue.Application.Models;
 
 namespace SmartQueue.Application.Interfaces;
 
@@ -15,9 +16,9 @@ public interface IQueueRepository
     Task<IReadOnlyList<QueueEntry>> GetWaitingAsync(
         CancellationToken cancellationToken = default);
 
-    Task<long?> GetPositionAsync(
-        long id,
-        CancellationToken cancellationToken = default);
+    Task<QueueEntryDetails?> GetDetailsAsync(
+    long id,
+    CancellationToken cancellationToken = default);
 
     Task<QueueEntry?> CallNextAsync(
         CancellationToken cancellationToken = default);

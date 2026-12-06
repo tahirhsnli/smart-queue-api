@@ -1,8 +1,12 @@
+using Microsoft.EntityFrameworkCore;
 using SmartQueue.Api.ExceptionHandling;
+using SmartQueue.Api.Health;
 using SmartQueue.Application;
 using SmartQueue.Infrastructure;
+using SmartQueue.Infrastructure.Persistence;
 
-var builder = WebApplication.CreateBuilder(args);
+var migrate = args is ["--migrate"];
+var builder = WebApplication.CreateBuilder(migrate ? [] : args);
 
 // Service Registration
 builder.Services.AddControllers();
@@ -13,8 +17,22 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHealthChecks().AddCheck<PostgreSqlReadinessCheck>(
+    "postgresql", timeout: TimeSpan.FromSeconds(3));
 
 var app = builder.Build();
+
+if (migrate)
+{
+    await using (app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QueueDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    return;
+}
 
 // Middleware Pipeline
 app.UseExceptionHandler();
@@ -35,8 +53,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
+    app.UseHttpsRedirection();
 
+app.MapHealthChecks("/health/ready");
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

@@ -2,6 +2,7 @@
 using SmartQueue.Application.Entities;
 using SmartQueue.Application.Enums;
 using SmartQueue.Application.Interfaces;
+using SmartQueue.Application.Models;
 
 namespace SmartQueue.Infrastructure.Persistence.Repositories;
 
@@ -40,18 +41,23 @@ public class QueueRepository(QueueDbContext context)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<long?> GetPositionAsync(
+    public async Task<QueueEntryDetails?> GetDetailsAsync(
     long id,
     CancellationToken cancellationToken = default)
     {
         return await context.QueueEntries
             .AsNoTracking()
-            .Where(x => x.Id == id &&
-                        x.Status == QueueStatus.Waiting)
-            .Select(x => (long?)(
-                context.QueueEntries.LongCount(q =>
-                    q.Status == QueueStatus.Waiting &&
-                    q.Id < x.Id) + 1))
+            .Where(x => x.Id == id)
+            .Select(x => new QueueEntryDetails(
+                x.Id,
+                x.Name,
+                x.CreatedAt,
+                x.Status,
+                x.Status == QueueStatus.Waiting
+                    ? context.QueueEntries.LongCount(q =>
+                        q.Status == QueueStatus.Waiting &&
+                        q.Id < x.Id) + 1
+                    : (long?)null))
             .FirstOrDefaultAsync(cancellationToken);
     }
 

@@ -21,7 +21,7 @@ public class GlobalExceptionHandler(
             ConflictException =>
                 (StatusCodes.Status409Conflict, "Conflict"),
 
-            ArgumentException =>
+            InvalidQueueNameException =>
                 (StatusCodes.Status400BadRequest, "Invalid request"),
 
             _ =>

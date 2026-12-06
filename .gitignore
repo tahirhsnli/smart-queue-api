@@ -485,3 +485,10 @@ $RECYCLE.BIN/
 .env
 .env.*
 !.env.example
+
+/AGENTS.md
+/docs/PROJECT_CONTEXT.md
+/docs/BUSINESS_RULES.md
+/docs/ARCHITECTURE.md
+/docs/DAY_1_REPORT.md
+/docs/DAY_2_PLAN.md
